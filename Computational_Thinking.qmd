@@ -1,7 +1,7 @@
 ---
 title: "Activity 7: Computational thinking 1: functions and iteration"
-subtitle: Jan 30th, Sam Larralde
-format: gfm
+subtitle: "Jan 30th, Sam Larralde"
+format: pdf
 execute:
   warning: false
 editor: source
@@ -127,7 +127,7 @@ add_together(3,five)
 #error:
 object 'five' not found
 ```
-
+Error: object 'five' not found
 ------------------------------------------------------------------------
 
 You can access the source code for a function by typing it's name without parentheses and clicking enter.
@@ -209,8 +209,12 @@ Here's a tricky one: Write a function called `deviation` that takes a vector as 
 After you've created the function, feed the `bison` vector to it as input.
 
 ```{r}
-
-
+deviation <- function(x){
+  m <- mean(x)
+  output <- x - m
+  return(output)
+}
+deviation(bison)
 ```
 
 I hope that you are starting to see a glimmer of the utility of writing functions; they can make things much easier for us, while also making us feel like super cool coders.
@@ -236,7 +240,7 @@ head(iris)
 ```
 
 ### Q2.1: What are the units that the sepal and petal columns are measured in?
-
+#Q2.1 measurements are in cm
 ------------------------------------------------------------------------
 
 Let's say that we want to calculate means for all four of these columns separately for each species. In the last lesson I asked you to first pivot the energy source columns to long format, and then group those variables and summarize them to calculate a mean. However, sometimes having the columns pivoted all together in a single column doesn't make sense. For instance, here, we might want `Petal.length` and `Petal.width` to be distinct columns that can be related to one another (for instance in a graph comparing the two).
@@ -294,7 +298,10 @@ Note the grouping column(s) (in this case `Species`) are not included in `across
 Group the `iris` data by `species` and calculate a `median` across all of the columns. (What function do you think you should use to calculate a median?)
 
 ```{r}
-
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = everything(), 
+                   .fns = median))
 ```
 
 ------------------------------------------------------------------------
@@ -308,9 +315,12 @@ Group the `iris` data by `species` and calculate a `median` across all of the co
 -   `where(is.logical)` selects all logical columns.
 
 ```{r}
+#getting together iris data
 iris %>%
   group_by(Species) %>% 
+  #selecting columns to summarize
   summarize(across(.cols = where(is.numeric), 
+                   #saying which function to use
                    .fns = mean))
 ```
 
@@ -322,7 +332,13 @@ iris %>%
 2)  Group the data by manufacturer and calculate a mean value for all of the *numeric* columns in that dataset.
 
 ```{r}
+#Reading in data
+cereal <- read_csv("data/cereal.csv")
 
+cereal %>% 
+  group_by(mfr) %>% 
+  summarize(across(.cols=where(is.numeric),
+                   .fns=mean))
 ```
 
 ------------------------------------------------------------------------
@@ -379,7 +395,9 @@ As with before, the for loop starts with `i = 1` and runs what we tell it to. Wh
 Create a for loop that iterates from 1 to 10 and squares the value of the index `i`, then prints out that output
 
 ```{r}
-
+for (i in 1:10) {
+  print(i^3)
+}
 ```
 
 ------------------------------------------------------------------------
@@ -464,8 +482,24 @@ Copy and paste the for loop from above, but change the initial parameters so tha
 -   The number of years to iterate over = 50
 
 ```{r}
+N0 = 300  #initial population size
 
+years = 50  #number of years into the future
 
+N = vector(length = years)  # create an empty vector to store pop. sizes
+
+N[1] = N0  #initial population size should be the first N
+
+lambda = 0.95  #growth rate
+
+# For every year t in 2 through 20 (remember, "years" also equals 20), apply the following equation
+for (t in 2:50) {
+  N[t] = N[t - 1] * lambda # Apply the equation
+  
+  # Store the data output as a dataframe for plotting
+popn_data <- tibble(years = 1:years, # Make the years column = 1, 2, 3, ..., 20
+                    popn = N) # Make the population column the corresponding population vector that we calculated
+}
 ```
 
 ### Q2.5b Plot the data and interpret
@@ -473,9 +507,12 @@ Copy and paste the for loop from above, but change the initial parameters so tha
 Plot your data and describe how the population is changing.
 
 ```{r}
-
+# Now plot the data with years on the x axis and population on the y
+popn_data %>% 
+  ggplot(aes(x = years, y = popn)) +
+  geom_point()
 ```
-
+As the growth rate is negative, the population declines over time.
 ------------------------------------------------------------------------
 
 ### Loop through data frames
@@ -547,7 +584,7 @@ iris %>%
 ### Q2.6 Which do you prefer?
 
 Which makes more sense to you: summarizing with a for loop or with the summarize/across functions?
-
+I preferred the summarize/across functions.
 ------------------------------------------------------------------------
 
 A nice thing to remember with for loops is that you can do many things within the loop. For instance, here I will create a vector of column names and print out the "i"th element. Since i is going to equal the same number when I print out the column name vs the column values, it will match up nicely.
@@ -576,29 +613,29 @@ For the last question, I have created a chunk of code here that does a few thing
 # Store a vector of unique species names from the Species column of Iris
 spp_names <- unique(iris$Species)
 
-# 
+# starting a for loop for species names and vectoring for future
 for (i in 1:length(spp_names)) {
   
   filt_data <- iris %>% 
-    # 
+    # filtering by species name and iterating
     filter(Species == spp_names[i])
   
-  # 
+  # picking filt_data to start plot
   plot <- filt_data %>% 
-    # 
+    # setting axis
     ggplot(aes(x = Petal.Length,
                y = Petal.Width)) +
-    # 
+    # picking graph type
     geom_point() +
-    # 
+    # adding regression line
     geom_smooth(method = "lm") +
-    # 
+    # setting axis limits
     lims(x = c(0,8),
          y = c(0,3)) +
-    # 
+    # titling with the for loop involved
     ggtitle(paste("Species:", spp_names[i]))
   
-  # 
+  # displaying plot
   print(plot)
 }
 
